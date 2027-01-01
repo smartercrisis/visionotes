@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0C0E" />
+  <meta name="description" content="Visionotes by Smarter Crisis — a focused studio for ideas that grow into stories, series, projects, and finished work." />
+  <title>Visionotes · Smarter Crisis</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div id="app" class="app-shell">
+
+    <!-- ================= TOP BAR ================= -->
+    <header class="top-bar">
+      <div class="brand" id="brand-home-btn" role="button" tabindex="0" aria-label="Visionotes home">
+        <div class="brand-crest"><span>V</span></div>
+        <div class="brand-text">
+          <span class="brand-kicker">Your Creative Garage</span>
+          <span class="brand-name">Visionotes</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-icon" id="btn-storage-status" title="Storage folder & settings" aria-label="Storage settings">
+          <!-- Folder icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+          </svg>
+        </button>
+        <button class="btn btn-outline btn-sm" id="btn-export-backup" title="Export / Backup workspace">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+          </svg>
+          <span>Backup</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="btn-new-project-top">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>New project</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= MAIN SHELL (hidden when inside Workspace or Editor) ================= -->
+    <div id="main-shell">
+
+      <!-- HERO / DASHBOARD HEADER -->
+      <section class="hero" id="hero-section">
+        <div class="hero-orbital" aria-hidden="true"><span>VN</span></div>
+        <div class="eyebrow">Ideas, in motion</div>
+        <h1 class="hero-title">
+          Make something<br />
+          <em>worth</em><br />
+          <em>remembering.</em>
+        </h1>
+        <p class="hero-subtitle">
+          A focused studio for ideas that grow into stories, series and finished work.
+        </p>
+
+        <div class="stats-grid" aria-label="Workspace statistics">
+          <div class="stat-cell">
+            <div class="stat-label">Projects</div>
+            <div class="stat-value" id="stat-projects">0</div>
+            <div class="stat-hint">in your workspace</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Content Pieces</div>
+            <div class="stat-value" id="stat-content">0</div>
+            <div class="stat-hint">ideas becoming stories</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Open Tasks</div>
+            <div class="stat-value" id="stat-tasks">0</div>
+            <div class="stat-hint">next steps in motion</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GLOBAL SEARCH & TAGS -->
+      <section class="search-panel" aria-label="Search and tags">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/>
+            </svg>
+            <input type="search" id="global-search-input" placeholder="Search notes, projects, #tags, expenses…" autocomplete="off" />
+            <button id="btn-clear-search" class="btn-ghost" style="display:none; padding:2px 6px;" aria-label="Clear search">✕</button>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="filter-pills" role="tablist" aria-label="Search filter scope">
+          <button class="pill active" data-scope="all">All</button>
+          <button class="pill" data-scope="projects">Projects</button>
+          <button class="pill" data-scope="content">Content</button>
+          <button class="pill" data-scope="assets">Assets</button>
+          <button class="pill" data-scope="timeline">Timeline</button>
+          <button class="pill" data-scope="budget">Budget</button>
+        </div>
+
+        <div class="tag-cloud" id="tag-cloud" aria-label="Hashtag filters">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+
+      <!-- 5-TAB NAVIGATION -->
+      <nav class="tabs-bar" role="tablist" aria-label="Main views">
+        <button class="tab-btn active" data-tab="projects" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Projects <span class="tab-badge" id="badge-projects">0</span></span>
+        </button>
+
+        <button class="tab-btn" data-tab="content" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>
+          </svg>
+          <span>Content</span>
+        </button>
+
+        <button class="tab-btn" data-tab="assets" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="m21 15-5-5L5 21"/>
+          </svg>
+          <span>Assets</span>
+        </button>
+
+        <button class="tab-btn" data-tab="timeline" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          <span>Timeline</span>
+        </button>
+
+        <button class="tab-btn" data-tab="budget" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          <span>Budget</span>
+        </button>
+      </nav>
+
+      <!-- ================= VIEW: PROJECTS (MONDAY BOARD) ================= -->
+      <section class="view active" id="view-projects" role="tabpanel">
+        <div class="view-header">
+          <div>
+            <div class="eyebrow eyebrow--muted">Project Garage</div>
+            <h2 class="section-title">In <em>progress</em></h2>
+            <div class="crimson-rule"></div>
+            <p class="muted" style="font-size:13.5px; max-width:420px;">
+              Every project starts with a spark. Keep the momentum visible.
+            </p>
+          </div>
+          <button class="btn btn-outline" id="btn-new-project-board">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>New project</span>
+          </button>
+        </div>
+
+        <!-- 5-Stage Monday Board -->
+        <div class="board-columns" id="board-columns">
+          <div class="board-column" data-stage="idea">
+            <div class="board-column-header">
+              <div class="board-col-title"><span class="stage-dot stage-dot--idea"></span> Idea</div>
+              <span class="col-count" id="count-idea">0</span>
+            </div>
+            <div class="board-col-cards" id="col-idea"></div>
+          </div>
+
+          <div class="board-column" data-stage="developing">
+            <div class="board-column-header">
+              <div class="board-col-title"><span class="stage-dot stage-dot--developing"></span> Developing</div>
+              <span class="col-count" id="count-developing">0</span>
+            </div>
+            <div class="board-col-cards" id="col-developing"></div>
+          </div>
+
+          <div class="board-column" data-stage="drafting">
+            <div class="board-column-header">
+              <div class="board-col-title"><span class="stage-dot stage-dot--drafting"></span> Drafting</div>
+              <span class="col-count" id="count-drafting">0</span>
+            </div>
+            <div class="board-col-cards" id="col-drafting"></div>
+          </div>
+
+          <div class="board-column" data-stage="publishing">
+            <div class="board-column-header">
+              <div class="board-col-title"><span class="stage-dot stage-dot--publishing"></span> Publishing</div>
+              <span class="col-count" id="count-publishing">0</span>
+            </div>
+            <div class="board-col-cards" id="col-publishing"></div>
+          </div>
+
+          <div class="board-column" data-stage="done">
+            <div class="board-column-header">
+              <div class="board-col-title"><span class="stage-dot stage-dot--done"></span> Done</div>
+              <span class="col-count" id="count-done">0</span>
+            </div>
+            <div class="board-col-cards" id="col-done"></div>
+          </div>
+        </div>
+
+        <!-- Empty state if zero projects -->
+        <div class="empty-state" id="projects-empty-state">
+          <div class="empty-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <path d="M12 3l1.8 4.8L18.6 9.6l-4.8 1.8L12 16.2l-1.8-4.8L5.4 9.6l4.8-1.8L12 3z"/>
+            </svg>
+          </div>
+          <h3 class="empty-title">Your next idea starts here.</h3>
+          <p class="empty-desc">
+            Create a project to give a thought its own home, workflow, content, assets, budget, and progress trail.
+          </p>
+          <button class="btn btn-primary" id="btn-start-first-project">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Start a project</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: CONTENT ================= -->
+      <section class="view" id="view-content" role="tabpanel">
+        <div class="view-header">
+          <div>
+            <div class="eyebrow eyebrow--muted">Content Pieces</div>
+            <h2 class="section-title">Stories &amp; <em>notes</em></h2>
+            <div class="crimson-rule"></div>
+            <p class="muted" style="font-size:13.5px;">Every note starts with a topic and evolves into finished work.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-new-content">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>New note</span>
+          </button>
+        </div>
+        <div class="content-list" id="content-list"></div>
+      </section>
+
+      <!-- ================= VIEW: ASSETS ================= -->
+      <section class="view" id="view-assets" role="tabpanel">
+        <div class="view-header">
+          <div>
+            <div class="eyebrow eyebrow--muted">Creative Assets</div>
+            <h2 class="section-title">Visual <em>library</em></h2>
+            <div class="crimson-rule"></div>
+            <p class="muted" style="font-size:13.5px;">Images, receipts, and creative files linked to projects and content.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-upload-asset">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 19V5M5 12l7-7 7 7"/>
+            </svg>
+            <span>Upload asset</span>
+          </button>
+          <input type="file" id="asset-upload-input" multiple accept="image/*,application/pdf,audio/*" style="display:none;" />
+        </div>
+        <div class="assets-grid" id="assets-grid"></div>
+      </section>
+
+      <!-- ================= VIEW: TIMELINE ================= -->
+      <section class="view" id="view-timeline" role="tabpanel">
+        <div class="view-header">
+          <div>
+            <div class="eyebrow eyebrow--muted">Progress Trail</div>
+            <h2 class="section-title">Workspace <em>timeline</em></h2>
+            <div class="crimson-rule"></div>
+          </div>
+          <button class="btn btn-primary" id="btn-new-timeline-global">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Add update</span>
+          </button>
+        </div>
+        <div class="timeline-rail" id="timeline-global-rail"></div>
+      </section>
+
+      <!-- ================= VIEW: BUDGET ================= -->
+      <section class="view" id="view-budget" role="tabpanel">
+        <div class="view-header">
+          <div>
+            <div class="eyebrow eyebrow--muted">Budget &amp; Expenses</div>
+            <h2 class="section-title">Money in <em>motion</em></h2>
+            <div class="crimson-rule"></div>
+            <p class="muted" style="font-size:13.5px;">
+              Project income &amp; expenses flow here automatically. Add general expenses below.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="btn-add-general-income">+ General income</button>
+            <button class="btn btn-primary btn-sm" id="btn-add-general-expense">+ General expense</button>
+          </div>
+        </div>
+
+        <div class="budget-summary-grid" id="budget-summary-grid">
+          <div class="budget-card">
+            <div class="budget-card-label">Total Income</div>
+            <div class="budget-card-value aqua" id="budget-total-income">0</div>
+          </div>
+          <div class="budget-card">
+            <div class="budget-card-label">Total Expenses</div>
+            <div class="budget-card-value crimson" id="budget-total-expense">0</div>
+          </div>
+          <div class="budget-card">
+            <div class="budget-card-label">Net / Remaining</div>
+            <div class="budget-card-value gold" id="budget-net">0</div>
+          </div>
+          <div class="budget-card">
+            <div class="budget-card-label">Currency</div>
+            <div class="budget-card-value" style="font-size:22px;" id="budget-currency-label">EGP</div>
+          </div>
+        </div>
+
+        <!-- Project Budget Roll-up -->
+        <div class="panel" style="margin-bottom: 20px;">
+          <div class="panel-header">
+            <span class="panel-title">By Project (Automatic)</span>
+          </div>
+          <div id="budget-by-project"></div>
+        </div>
+
+        <!-- General Budget Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">General Budget (Unassigned)</span>
+          </div>
+          <div id="budget-general-list"></div>
+        </div>
+      </section>
+
+      <!-- ================= FOOTER ================= -->
+      <footer class="app-footer">
+        <span>Built for ideas that go the distance</span>
+        <span>VN · Smarter Crisis</span>
+      </footer>
+
+    </div><!-- /#main-shell -->
+
+    <!-- ================= PROJECT WORKSPACE VIEW ================= -->
+    <section id="workspace-view" class="workspace" style="display:none;" aria-label="Project workspace">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+        <button class="btn btn-ghost" id="btn-workspace-back">← Back to garage</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" id="btn-edit-project">Edit</button>
+          <button class="btn btn-danger btn-sm" id="btn-delete-project">Delete</button>
+        </div>
+      </div>
+
+      <div class="workspace-top">
+        <div class="eyebrow eyebrow--gold" id="ws-stage-eyebrow">PROJECT · IDEA</div>
+        <h2 class="workspace-title" id="ws-project-title">Project Title</h2>
+        <div class="workspace-meta-bar">
+          <div class="tag-cloud" id="ws-project-tags"></div>
+          <div style="margin-left:auto; display:flex; gap:10px; font-size:12.5px; font-variant-numeric: tabular-nums;">
+            <span class="aqua" id="ws-money-in">In: 0</span>
+            <span class="crimson" id="ws-money-out">Out: 0</span>
+            <span class="gold" id="ws-money-net">Net: 0</span>
+          </div>
+        </div>
+        <div class="workspace-instructions" id="ws-project-instructions">
+          Project instructions and topic context appear here.
+        </div>
+      </div>
+
+      <div class="workspace-sections">
+        <!-- Workspace Content -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Content Pieces</span>
+            <button class="btn btn-ghost btn-sm" id="btn-ws-new-content">+ Note</button>
+          </div>
+          <div id="ws-content-list"></div>
+        </div>
+
+        <!-- Workspace Timeline -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Timeline</span>
+            <button class="btn btn-ghost btn-sm" id="btn-ws-new-timeline">+ Update</button>
+          </div>
+          <div class="timeline-rail" id="ws-timeline-rail"></div>
+        </div>
+
+        <!-- Workspace Budget Entries -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Project Budget</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-ghost btn-sm" id="btn-ws-add-income">+ Income</button>
+              <button class="btn btn-ghost btn-sm" id="btn-ws-add-expense">+ Expense</button>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+              <span id="ws-budget-cap-label">No cap set</span>
+              <span id="ws-budget-spent-label">Spent: 0</span>
+            </div>
+            <div class="budget-bar-track">
+              <div class="budget-bar-fill" id="ws-budget-bar" style="width:0%;"></div>
+            </div>
+          </div>
+          <div id="ws-budget-entries"></div>
+        </div>
+
+        <!-- Workspace Assets -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Project Assets</span>
+            <button class="btn btn-ghost btn-sm" id="btn-ws-upload-asset">+ Upload</button>
+          </div>
+          <div class="assets-grid" id="ws-assets-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTENT EDITOR VIEW ================= -->
+    <section id="editor-view" class="view" style="display:none; padding-top:16px;" aria-label="Content editor">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <button class="btn btn-ghost" id="btn-editor-back">← Back</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="editor-save-status" class="muted" style="font-size:12px;">Saved locally</span>
+          <button class="btn btn-outline btn-sm" id="btn-editor-delete">Delete</button>
+          <button class="btn btn-primary btn-sm" id="btn-editor-save">Save note</button>
+        </div>
+      </div>
+
+      <div class="editor-shell">
+        <input type="text" id="editor-topic" class="topic-input" placeholder="Topic — what is this idea about?" />
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-top:6px;">
+          <div class="field" style="margin:0;">
+            <label for="editor-series">Series</label>
+            <input type="text" id="editor-series" class="input" placeholder="e.g. Launch Series" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="editor-status">Status</label>
+            <select id="editor-status" class="select">
+              <option value="idea">Idea</option>
+              <option value="drafting" selected>Drafting</option>
+              <option value="ready">Ready</option>
+              <option value="published">Published</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="editor-projects">Linked Projects</label>
+            <select id="editor-projects" class="select" multiple style="min-height:74px;"></select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="editor-tags">Tags (space separated or #hashtag)</label>
+            <input type="text" id="editor-tags" class="input" placeholder="#film #clientA" />
+          </div>
+        </div>
+
+        <textarea id="editor-body" class="long-content" placeholder="Write the long content here… Use #hashtags anywhere inside the text to tag it automatically."></textarea>
+      </div>
+    </section>
+
+  </div><!-- /#app -->
+
+  <!-- ================= MODAL: PROJECT ================= -->
+  <div class="modal-overlay" id="modal-project" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-project-title">New project</h3>
+        <button class="btn-icon" data-close-modal="modal-project">✕</button>
+      </div>
+      <div class="field">
+        <label for="project-input-title">Project title</label>
+        <input type="text" id="project-input-title" class="input" placeholder="e.g. Bugatti-style brand launch" />
+      </div>
+      <div class="field">
+        <label for="project-input-instructions">Topic &amp; instructions</label>
+        <textarea id="project-input-instructions" class="textarea" placeholder="What is this project about? Rules, tone, direction…"></textarea>
+      </div>
+      <div class="field">
+        <label for="project-input-stage">Stage</label>
+        <select id="project-input-stage" class="select">
+          <option value="idea">Idea / Spark</option>
+          <option value="developing">Developing</option>
+          <option value="drafting">Drafting</option>
+          <option value="publishing">Publishing</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="project-input-cap">Optional budget cap (expenses limit)</label>
+        <input type="number" id="project-input-cap" class="input" placeholder="0 = no cap" min="0" step="any" />
+      </div>
+      <div class="field">
+        <label for="project-input-tags">Tags</label>
+        <input type="text" id="project-input-tags" class="input" placeholder="#launch #film #clientA" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-project">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-project-modal">Save project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TIMELINE ENTRY ================= -->
+  <div class="modal-overlay" id="modal-timeline" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Timeline update</h3>
+        <button class="btn-icon" data-close-modal="modal-timeline">✕</button>
+      </div>
+      <div class="field">
+        <label for="timeline-input-type">Type</label>
+        <select id="timeline-input-type" class="select">
+          <option value="note">Note</option>
+          <option value="task">Task</option>
+          <option value="reminder">Reminder</option>
+          <option value="source">Source</option>
+          <option value="link">Link</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="timeline-input-text">Text</label>
+        <textarea id="timeline-input-text" class="textarea" placeholder="Write update, task, reminder, or paste link/source…"></textarea>
+      </div>
+      <div class="field">
+        <label for="timeline-input-due">Due date (optional)</label>
+        <input type="date" id="timeline-input-due" class="input" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-timeline">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-timeline-modal">Add to timeline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BUDGET ENTRY ================= -->
+  <div class="modal-overlay" id="modal-budget-entry" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-budget-title">Add expense</h3>
+        <button class="btn-icon" data-close-modal="modal-budget-entry">✕</button>
+      </div>
+      <input type="hidden" id="budget-entry-kind" value="expense" />
+      <div class="field">
+        <label for="budget-input-label">Label / description</label>
+        <input type="text" id="budget-input-label" class="input" placeholder="e.g. Camera rental / Client payment" />
+      </div>
+      <div class="field">
+        <label for="budget-input-amount">Amount</label>
+        <input type="number" id="budget-input-amount" class="input" placeholder="0" min="0" step="any" />
+      </div>
+      <div class="field">
+        <label for="budget-input-category">Category</label>
+        <input type="text" id="budget-input-category" class="input" placeholder="Software, Assets, Marketing, Equipment…" list="category-suggestions" />
+        <datalist id="category-suggestions">
+          <option value="Software"></option>
+          <option value="Assets"></option>
+          <option value="Marketing"></option>
+          <option value="Equipment"></option>
+          <option value="Personal"></option>
+          <option value="Client"></option>
+          <option value="Other"></option>
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="budget-input-date">Date</label>
+        <input type="date" id="budget-input-date" class="input" />
+      </div>
+      <div class="field">
+        <label for="budget-input-note">Note (optional)</label>
+        <input type="text" id="budget-input-note" class="input" placeholder="Reference, invoice #, details…" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-budget-entry">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-budget-modal">Save entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SETTINGS & STORAGE ================= -->
+  <div class="modal-overlay" id="modal-settings" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Storage &amp; settings</h3>
+        <button class="btn-icon" data-close-modal="modal-settings">✕</button>
+      </div>
+
+      <div class="field">
+        <label>Internal Storage Folder</label>
+        <div id="settings-folder-status" class="muted" style="font-size:13px; margin-bottom:8px;">
+          Not connected yet — choose a folder to save your .md files.
+        </div>
+        <button class="btn btn-outline btn-block" id="btn-pick-folder">Choose / Connect folder</button>
+      </div>
+
+      <div class="field">
+        <label for="settings-currency">Currency</label>
+        <select id="settings-currency" class="select">
+          <option value="EGP">EGP — Egyptian Pound</option>
+          <option value="USD">USD — US Dollar</option>
+          <option value="EUR">EUR — Euro</option>
+          <option value="GBP">GBP — British Pound</option>
+          <option value="SAR">SAR — Saudi Riyal</option>
+          <option value="AED">AED — UAE Dirham</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>
+          <input type="checkbox" id="settings-autotimeline" checked style="margin-right:8px;" />
+          Auto-drop project income/expense into that project’s timeline
+        </label>
+      </div>
+
+      <hr style="border-color:var(--line); margin:16px 0;" />
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-outline btn-block" id="btn-export-zip">Export full backup (.zip)</button>
+        <button class="btn btn-outline btn-block" id="btn-export-json">Export workspace.json</button>
+        <button class="btn btn-outline btn-block" id="btn-import-backup">Import backup (.zip / .json)</button>
+        <input type="file" id="import-file-input" accept=".zip,.json" style="display:none;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (created in next steps) -->
+  <script src="storage.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
