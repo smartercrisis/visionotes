@@ -31,12 +31,73 @@ jobs:
           done
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          npm install
+          npm install -D @capacitor/assets sharp
 
       - name: Add & sync Android
         run: |
           npx cap add android || true
           npx cap sync android
+
+      - name: Generate gold VN icons & dark splash
+        run: |
+          cat << 'EOF' > make-assets.mjs
+          import sharp from 'sharp';
+          import fs from 'fs';
+
+          fs.mkdirSync('assets', { recursive: true });
+
+          const defs = `
+            <defs>
+              <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+                <stop offset="0%" stop-color="#172832"/>
+                <stop offset="65%" stop-color="#0B0C0E"/>
+                <stop offset="100%" stop-color="#08090B"/>
+              </radialGradient>
+            </defs>
+          `;
+
+          const crest = (scale) => `
+            <g transform="translate(512 512) scale(${scale}) translate(-512 -512)">
+              <circle cx="512" cy="512" r="425" fill="none" stroke="#72D6DF" stroke-opacity="0.10" stroke-width="3"/>
+              <circle cx="512" cy="512" r="390" fill="none" stroke="#D2AC63" stroke-opacity="0.24" stroke-width="7"/>
+              <rect x="292" y="292" width="440" height="440" rx="46" transform="rotate(45 512 512)"
+                    fill="#14161A" stroke="#D2AC63" stroke-width="12"/>
+              <rect x="324" y="324" width="376" height="376" rx="34" transform="rotate(45 512 512)"
+                    fill="none" stroke="#D2AC63" stroke-opacity="0.22" stroke-width="3"/>
+              <path d="M 392 362 L 478 348 L 484 364 L 452 370 L 516 610 L 600 368 L 568 364 L 568 348 L 668 348 L 668 364 L 640 368 L 536 666 L 492 666 L 418 376 L 392 378 Z"
+                    fill="#D2AC63"/>
+              <circle cx="512" cy="512" r="390" fill="none" stroke="#E6C57F" stroke-opacity="0.12" stroke-width="2"/>
+            </g>
+          `;
+
+          const svg = ({ width, height, withBg, scale }) => `
+            <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 1024 1024">
+              ${defs}
+              ${withBg ? `<rect width="1024" height="1024" fill="url(#bgGlow)"/>` : ``}
+              ${crest(scale)}
+            </svg>
+          `;
+
+          async function render(name, width, height, withBg, scale) {
+            const str = svg({ width, height, withBg, scale });
+            await sharp(Buffer.from(str)).png().toFile(`assets/${name}`);
+          }
+
+          await render('icon-only.png', 1024, 1024, true, 0.86);
+          await render('icon-foreground.png', 1024, 1024, false, 0.68);
+          await render('icon-background.png', 1024, 1024, true, 0);
+          await render('splash.png', 2732, 2732, true, 0.50);
+          await render('splash-dark.png', 2732, 2732, true, 0.50);
+          console.log('VN assets generated');
+          EOF
+          node make-assets.mjs
+          npx capacitor-assets generate --android \
+            --iconBackgroundColor '#0B0C0E' \
+            --iconBackgroundColorDark '#0B0C0E' \
+            --splashBackgroundColor '#0B0C0E' \
+            --splashBackgroundColorDark '#0B0C0E'
 
       - name: Build Debug APK
         run: |
@@ -70,12 +131,73 @@ jobs:
           done
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          npm install
+          npm install -D @capacitor/assets sharp
 
       - name: Add & sync iOS
         run: |
           npx cap add ios || true
           npx cap sync ios
+
+      - name: Generate gold VN icons & dark splash
+        run: |
+          cat << 'EOF' > make-assets.mjs
+          import sharp from 'sharp';
+          import fs from 'fs';
+
+          fs.mkdirSync('assets', { recursive: true });
+
+          const defs = `
+            <defs>
+              <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+                <stop offset="0%" stop-color="#172832"/>
+                <stop offset="65%" stop-color="#0B0C0E"/>
+                <stop offset="100%" stop-color="#08090B"/>
+              </radialGradient>
+            </defs>
+          `;
+
+          const crest = (scale) => `
+            <g transform="translate(512 512) scale(${scale}) translate(-512 -512)">
+              <circle cx="512" cy="512" r="425" fill="none" stroke="#72D6DF" stroke-opacity="0.10" stroke-width="3"/>
+              <circle cx="512" cy="512" r="390" fill="none" stroke="#D2AC63" stroke-opacity="0.24" stroke-width="7"/>
+              <rect x="292" y="292" width="440" height="440" rx="46" transform="rotate(45 512 512)"
+                    fill="#14161A" stroke="#D2AC63" stroke-width="12"/>
+              <rect x="324" y="324" width="376" height="376" rx="34" transform="rotate(45 512 512)"
+                    fill="none" stroke="#D2AC63" stroke-opacity="0.22" stroke-width="3"/>
+              <path d="M 392 362 L 478 348 L 484 364 L 452 370 L 516 610 L 600 368 L 568 364 L 568 348 L 668 348 L 668 364 L 640 368 L 536 666 L 492 666 L 418 376 L 392 378 Z"
+                    fill="#D2AC63"/>
+              <circle cx="512" cy="512" r="390" fill="none" stroke="#E6C57F" stroke-opacity="0.12" stroke-width="2"/>
+            </g>
+          `;
+
+          const svg = ({ width, height, withBg, scale }) => `
+            <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 1024 1024">
+              ${defs}
+              ${withBg ? `<rect width="1024" height="1024" fill="url(#bgGlow)"/>` : ``}
+              ${crest(scale)}
+            </svg>
+          `;
+
+          async function render(name, width, height, withBg, scale) {
+            const str = svg({ width, height, withBg, scale });
+            await sharp(Buffer.from(str)).png().toFile(`assets/${name}`);
+          }
+
+          await render('icon-only.png', 1024, 1024, true, 0.86);
+          await render('icon-foreground.png', 1024, 1024, false, 0.68);
+          await render('icon-background.png', 1024, 1024, true, 0);
+          await render('splash.png', 2732, 2732, true, 0.50);
+          await render('splash-dark.png', 2732, 2732, true, 0.50);
+          console.log('VN assets generated');
+          EOF
+          node make-assets.mjs
+          npx capacitor-assets generate --ios \
+            --iconBackgroundColor '#0B0C0E' \
+            --iconBackgroundColorDark '#0B0C0E' \
+            --splashBackgroundColor '#0B0C0E' \
+            --splashBackgroundColorDark '#0B0C0E'
           cd ios/App
           pod install --repo-update || pod install
 
