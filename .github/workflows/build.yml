@@ -1,0 +1,112 @@
+name: Build Visionotes (Android + iOS)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Prepare www
+        run: |
+          mkdir -p www
+          for f in index.html styles.css storage.js app.js manifest.json sw.js icon.svg; do
+            [ -f "$f" ] && cp "$f" www/
+          done
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add & sync Android
+        run: |
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Collect APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Visionotes-android-debug.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Visionotes-Android-APK
+          path: Visionotes-android-debug.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Prepare www
+        run: |
+          mkdir -p www
+          for f in index.html styles.css storage.js app.js manifest.json sw.js icon.svg; do
+            [ -f "$f" ] && cp "$f" www/
+          done
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add & sync iOS
+        run: |
+          npx cap add ios || true
+          npx cap sync ios
+          cd ios/App
+          pod install --repo-update || pod install
+
+      - name: Build unsigned iOS IPA
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r ../../Visionotes-ios-unsigned.ipa Payload
+
+      - name: Upload iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Visionotes-iOS-IPA
+          path: Visionotes-ios-unsigned.ipa
+
+  release:
+    needs: [android, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: Visionotes-*
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Visionotes Build ${{ github.run_number }}
+          files: artifacts/*
