@@ -713,5 +713,195 @@
       });
     })();
   </script>
+  <!-- ================= ASSET LIGHTBOX (Tap to open preview) ================= -->
+<style>
+  .asset-card { cursor: pointer; }
+  .asset-card .asset-thumb { transition: transform 0.18s ease, opacity 0.18s ease; }
+  .asset-card:hover .asset-thumb { opacity: 0.92; }
+
+  #asset-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 350;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: rgba(5, 6, 8, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    animation: fadeIn 0.18s ease;
+  }
+  #asset-lightbox.open { display: flex; }
+
+  .lb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .lb-title-wrap { min-width: 0; }
+  .lb-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--aqua);
+  }
+  .lb-name {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    color: var(--ivory);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lb-close {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 8px;
+    border: 1px solid var(--gold-line);
+    color: var(--gold);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+
+  .lb-stage {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 14px 0;
+    overflow: hidden;
+  }
+  .lb-stage img {
+    max-width: 100%;
+    max-height: 72vh;
+    object-fit: contain;
+    border-radius: 12px;
+    border: 1px solid var(--gold-line);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.75), var(--glow-gold);
+    background: var(--surface);
+  }
+  .lb-fallback {
+    text-align: center;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    max-width: 320px;
+  }
+
+  .lb-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .lb-meta {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+</style>
+
+<div id="asset-lightbox" role="dialog" aria-modal="true" aria-label="Asset preview">
+  <div class="lb-top">
+    <div class="lb-title-wrap">
+      <div class="lb-eyebrow">Creative Asset</div>
+      <div class="lb-name" id="lb-name">Asset</div>
+    </div>
+    <button class="lb-close" id="lb-close-btn" aria-label="Close preview">✕</button>
+  </div>
+
+  <div class="lb-stage" id="lb-stage"></div>
+
+  <div class="lb-bottom">
+    <span class="lb-meta" id="lb-meta">FILE</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-outline btn-sm" id="lb-download-btn">Download</button>
+      <button class="btn btn-primary btn-sm" id="lb-done-btn">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var lightbox = document.getElementById('asset-lightbox');
+  var stage = document.getElementById('lb-stage');
+  var nameEl = document.getElementById('lb-name');
+  var metaEl = document.getElementById('lb-meta');
+  var downloadBtn = document.getElementById('lb-download-btn');
+  var currentSrc = '';
+  var currentName = 'asset';
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    stage.innerHTML = '';
+    currentSrc = '';
+  }
+
+  function openLightbox(src, name, typeLabel) {
+    currentSrc = src || '';
+    currentName = name || 'asset';
+    nameEl.textContent = currentName;
+    metaEl.textContent = typeLabel || 'FILE';
+
+    if (src) {
+      stage.innerHTML = '<img src="' + src + '" alt="' + currentName.replace(/"/g, '&quot;') + '" />';
+      downloadBtn.style.display = '';
+    } else {
+      stage.innerHTML = '<div class="lb-fallback"><div class="eyebrow eyebrow--gold">Asset stored</div><p class="muted" style="margin-top:8px;font-size:13.5px;">Preview is available for images. This file is saved in your assets folder.</p></div>';
+      downloadBtn.style.display = 'none';
+    }
+
+    lightbox.classList.add('open');
+  }
+
+  document.addEventListener('click', function (e) {
+    // Ignore delete button taps
+    if (e.target.closest('[data-delete-asset]')) return;
+
+    var card = e.target.closest('.asset-card');
+    if (!card) return;
+
+    var img = card.querySelector('.asset-thumb img');
+    var name = card.querySelector('.asset-name') ? card.querySelector('.asset-name').textContent.trim() : 'Asset';
+    var type = card.querySelector('.asset-type') ? card.querySelector('.asset-type').textContent.trim().toUpperCase() : 'FILE';
+
+    openLightbox(img ? img.src : '', name, type);
+  });
+
+  document.getElementById('lb-close-btn').addEventListener('click', closeLightbox);
+  document.getElementById('lb-done-btn').addEventListener('click', closeLightbox);
+
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox || e.target === stage) closeLightbox();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+  });
+
+  downloadBtn.addEventListener('click', function () {
+    if (!currentSrc) return;
+    var a = document.createElement('a');
+    a.href = currentSrc;
+    a.download = currentName || 'asset.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+})();
+</script>
 </body>
 </html>
