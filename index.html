@@ -14,7 +14,6 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
   <style>
-    /* Mobile header fix — prevents "+ New project" from clipping on Samsung A16 */
     @media (max-width: 640px) {
       .top-bar { gap: 6px; padding: 10px 0; }
       .brand { gap: 8px; min-width: 0; flex: 1; }
@@ -30,23 +29,64 @@
     }
     .workspace-instructions, .timeline-text { white-space: pre-wrap; }
     .project-card-topic, .content-excerpt { white-space: pre-line; }
+
+    /* Tappable project chips in editor */
+    .project-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 0;
+      min-height: 38px;
+    }
+    .project-chip-toggle {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .project-chip-toggle.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Asset lightbox */
+    .asset-card { cursor: pointer; }
+    #asset-lightbox {
+      position: fixed; inset: 0; z-index: 350; display: none;
+      flex-direction: column; justify-content: space-between;
+      background: rgba(5, 6, 8, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+    #asset-lightbox.open { display: flex; }
+    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .lb-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--aqua); }
+    .lb-name { font-family: var(--font-serif); font-size: 20px; color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-close { width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--gold-line); color: var(--gold); background: var(--surface); display: grid; place-items: center; }
+    .lb-stage { flex: 1; display: grid; place-items: center; padding: 14px 0; overflow: hidden; }
+    .lb-stage img { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--gold-line); background: var(--surface); }
+    .lb-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .lb-meta { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
   </style>
 </head>
 <body>
 
   <div id="app" class="app-shell">
-
     <header class="top-bar">
-      <div class="brand" id="brand-home-btn" role="button" tabindex="0" aria-label="Visionotes home">
+      <div class="brand" id="brand-home-btn" role="button" tabindex="0">
         <div class="brand-crest"><span>V</span></div>
         <div class="brand-text">
           <span class="brand-kicker">Your Creative Garage</span>
           <span class="brand-name">Visionotes</span>
         </div>
       </div>
-
       <div class="top-actions">
-        <button class="btn-icon" id="btn-storage-status" title="Storage folder & settings" aria-label="Storage settings">
+        <button class="btn-icon" id="btn-storage-status" title="Storage folder & settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
           </svg>
@@ -67,20 +107,12 @@
     </header>
 
     <div id="main-shell">
-
       <section class="hero" id="hero-section">
-        <div class="hero-orbital" aria-hidden="true"><span>VN</span></div>
+        <div class="hero-orbital" aria-hidden="true"><span>Vn</span></div>
         <div class="eyebrow">Ideas, in motion</div>
-        <h1 class="hero-title">
-          Make something<br />
-          <em>worth</em><br />
-          <em>remembering.</em>
-        </h1>
-        <p class="hero-subtitle">
-          A focused studio for ideas that grow into stories, series and finished work.
-        </p>
-
-        <div class="stats-grid" aria-label="Workspace statistics">
+        <h1 class="hero-title">Make something<br /><em>worth</em><br /><em>remembering.</em></h1>
+        <p class="hero-subtitle">A focused studio for ideas that grow into stories, series and finished work.</p>
+        <div class="stats-grid">
           <div class="stat-cell">
             <div class="stat-label">Projects</div>
             <div class="stat-value" id="stat-projects">0</div>
@@ -99,18 +131,17 @@
         </div>
       </section>
 
-      <section class="search-panel" aria-label="Search and tags">
+      <section class="search-panel">
         <div class="search-row">
           <div class="search-input-wrap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round">
               <circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/>
             </svg>
             <input type="search" id="global-search-input" placeholder="Search notes, projects, #tags, expenses…" autocomplete="off" />
-            <button id="btn-clear-search" class="btn-ghost" style="display:none; padding:2px 6px;" aria-label="Clear search">✕</button>
+            <button id="btn-clear-search" class="btn-ghost" style="display:none; padding:2px 6px;">✕</button>
           </div>
         </div>
-
-        <div class="filter-pills" id="filter-pills" role="tablist" aria-label="Search filter scope">
+        <div class="filter-pills" id="filter-pills">
           <button class="pill active" data-scope="all">All</button>
           <button class="pill" data-scope="projects">Projects</button>
           <button class="pill" data-scope="content">Content</button>
@@ -118,46 +149,37 @@
           <button class="pill" data-scope="timeline">Timeline</button>
           <button class="pill" data-scope="budget">Budget</button>
         </div>
-
-        <div class="tag-cloud" id="tag-cloud" aria-label="Hashtag filters"></div>
+        <div class="tag-cloud" id="tag-cloud"></div>
       </section>
 
-      <nav class="tabs-bar" role="tablist" aria-label="Main views">
-        <button class="tab-btn active" data-tab="projects" role="tab" aria-selected="true">
+      <nav class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="projects">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
           </svg>
           <span>Projects <span class="tab-badge" id="badge-projects">0</span></span>
         </button>
-
-        <button class="tab-btn" data-tab="content" role="tab" aria-selected="false">
+        <button class="tab-btn" data-tab="content">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
             <path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>
           </svg>
           <span>Content</span>
         </button>
-
-        <button class="tab-btn" data-tab="assets" role="tab" aria-selected="false">
+        <button class="tab-btn" data-tab="assets">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <path d="m21 15-5-5L5 21"/>
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
           </svg>
           <span>Assets</span>
         </button>
-
-        <button class="tab-btn" data-tab="timeline" role="tab" aria-selected="false">
+        <button class="tab-btn" data-tab="timeline">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
           </svg>
           <span>Timeline</span>
         </button>
-
-        <button class="tab-btn" data-tab="budget" role="tab" aria-selected="false">
+        <button class="tab-btn" data-tab="budget">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
           </svg>
@@ -165,62 +187,36 @@
         </button>
       </nav>
 
-      <section class="view active" id="view-projects" role="tabpanel">
+      <section class="view active" id="view-projects">
         <div class="view-header">
           <div>
             <div class="eyebrow eyebrow--muted">Project Garage</div>
             <h2 class="section-title">In <em>progress</em></h2>
             <div class="crimson-rule"></div>
-            <p class="muted" style="font-size:13.5px; max-width:420px;">
-              Every project starts with a spark. Keep the momentum visible.
-            </p>
+            <p class="muted" style="font-size:13.5px; max-width:420px;">Every project starts with a spark. Keep the momentum visible.</p>
           </div>
-          <button class="btn btn-outline" id="btn-new-project-board">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-            <span>New project</span>
-          </button>
+          <button class="btn btn-outline" id="btn-new-project-board">+ New project</button>
         </div>
 
         <div class="board-columns" id="board-columns">
           <div class="board-column" data-stage="idea">
-            <div class="board-column-header">
-              <div class="board-col-title"><span class="stage-dot stage-dot--idea"></span> Idea</div>
-              <span class="col-count" id="count-idea">0</span>
-            </div>
+            <div class="board-column-header"><div class="board-col-title"><span class="stage-dot stage-dot--idea"></span> Idea</div><span class="col-count" id="count-idea">0</span></div>
             <div class="board-col-cards" id="col-idea"></div>
           </div>
-
           <div class="board-column" data-stage="developing">
-            <div class="board-column-header">
-              <div class="board-col-title"><span class="stage-dot stage-dot--developing"></span> Developing</div>
-              <span class="col-count" id="count-developing">0</span>
-            </div>
+            <div class="board-column-header"><div class="board-col-title"><span class="stage-dot stage-dot--developing"></span> Developing</div><span class="col-count" id="count-developing">0</span></div>
             <div class="board-col-cards" id="col-developing"></div>
           </div>
-
           <div class="board-column" data-stage="drafting">
-            <div class="board-column-header">
-              <div class="board-col-title"><span class="stage-dot stage-dot--drafting"></span> Drafting</div>
-              <span class="col-count" id="count-drafting">0</span>
-            </div>
+            <div class="board-column-header"><div class="board-col-title"><span class="stage-dot stage-dot--drafting"></span> Drafting</div><span class="col-count" id="count-drafting">0</span></div>
             <div class="board-col-cards" id="col-drafting"></div>
           </div>
-
           <div class="board-column" data-stage="publishing">
-            <div class="board-column-header">
-              <div class="board-col-title"><span class="stage-dot stage-dot--publishing"></span> Publishing</div>
-              <span class="col-count" id="count-publishing">0</span>
-            </div>
+            <div class="board-column-header"><div class="board-col-title"><span class="stage-dot stage-dot--publishing"></span> Publishing</div><span class="col-count" id="count-publishing">0</span></div>
             <div class="board-col-cards" id="col-publishing"></div>
           </div>
-
           <div class="board-column" data-stage="done">
-            <div class="board-column-header">
-              <div class="board-col-title"><span class="stage-dot stage-dot--done"></span> Done</div>
-              <span class="col-count" id="count-done">0</span>
-            </div>
+            <div class="board-column-header"><div class="board-col-title"><span class="stage-dot stage-dot--done"></span> Done</div><span class="col-count" id="count-done">0</span></div>
             <div class="board-col-cards" id="col-done"></div>
           </div>
         </div>
@@ -232,19 +228,12 @@
             </svg>
           </div>
           <h3 class="empty-title">Your next idea starts here.</h3>
-          <p class="empty-desc">
-            Create a project to give a thought its own home, workflow, content, assets, budget, and progress trail.
-          </p>
-          <button class="btn btn-primary" id="btn-start-first-project">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-            <span>Start a project</span>
-          </button>
+          <p class="empty-desc">Create a project to give a thought its own home, workflow, content, assets, budget, and progress trail.</p>
+          <button class="btn btn-primary" id="btn-start-first-project">+ Start a project</button>
         </div>
       </section>
 
-      <section class="view" id="view-content" role="tabpanel">
+      <section class="view" id="view-content">
         <div class="view-header">
           <div>
             <div class="eyebrow eyebrow--muted">Content Pieces</div>
@@ -252,17 +241,12 @@
             <div class="crimson-rule"></div>
             <p class="muted" style="font-size:13.5px;">Every note starts with a topic and evolves into finished work.</p>
           </div>
-          <button class="btn btn-primary" id="btn-new-content">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-            <span>New note</span>
-          </button>
+          <button class="btn btn-primary" id="btn-new-content">+ New note</button>
         </div>
         <div class="content-list" id="content-list"></div>
       </section>
 
-      <section class="view" id="view-assets" role="tabpanel">
+      <section class="view" id="view-assets">
         <div class="view-header">
           <div>
             <div class="eyebrow eyebrow--muted">Creative Assets</div>
@@ -270,43 +254,31 @@
             <div class="crimson-rule"></div>
             <p class="muted" style="font-size:13.5px;">Images, receipts, and creative files linked to projects and content.</p>
           </div>
-          <button class="btn btn-primary" id="btn-upload-asset">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M12 19V5M5 12l7-7 7 7"/>
-            </svg>
-            <span>Upload asset</span>
-          </button>
+          <button class="btn btn-primary" id="btn-upload-asset">Upload asset</button>
           <input type="file" id="asset-upload-input" multiple accept="image/*,application/pdf,audio/*" style="display:none;" />
         </div>
         <div class="assets-grid" id="assets-grid"></div>
       </section>
 
-      <section class="view" id="view-timeline" role="tabpanel">
+      <section class="view" id="view-timeline">
         <div class="view-header">
           <div>
             <div class="eyebrow eyebrow--muted">Progress Trail</div>
             <h2 class="section-title">Workspace <em>timeline</em></h2>
             <div class="crimson-rule"></div>
           </div>
-          <button class="btn btn-primary" id="btn-new-timeline-global">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-            <span>Add update</span>
-          </button>
+          <button class="btn btn-primary" id="btn-new-timeline-global">+ Add update</button>
         </div>
         <div class="timeline-rail" id="timeline-global-rail"></div>
       </section>
 
-      <section class="view" id="view-budget" role="tabpanel">
+      <section class="view" id="view-budget">
         <div class="view-header">
           <div>
             <div class="eyebrow eyebrow--muted">Budget &amp; Expenses</div>
             <h2 class="section-title">Money in <em>motion</em></h2>
             <div class="crimson-rule"></div>
-            <p class="muted" style="font-size:13.5px;">
-              Project income &amp; expenses flow here automatically. Add general expenses below.
-            </p>
+            <p class="muted" style="font-size:13.5px;">Project income &amp; expenses flow here automatically. Add general expenses below.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-outline btn-sm" id="btn-add-general-income">+ General income</button>
@@ -315,47 +287,30 @@
         </div>
 
         <div class="budget-summary-grid" id="budget-summary-grid">
-          <div class="budget-card">
-            <div class="budget-card-label">Total Income</div>
-            <div class="budget-card-value aqua" id="budget-total-income">0</div>
-          </div>
-          <div class="budget-card">
-            <div class="budget-card-label">Total Expenses</div>
-            <div class="budget-card-value crimson" id="budget-total-expense">0</div>
-          </div>
-          <div class="budget-card">
-            <div class="budget-card-label">Net / Remaining</div>
-            <div class="budget-card-value gold" id="budget-net">0</div>
-          </div>
-          <div class="budget-card">
-            <div class="budget-card-label">Currency</div>
-            <div class="budget-card-value" style="font-size:22px;" id="budget-currency-label">EGP</div>
-          </div>
+          <div class="budget-card"><div class="budget-card-label">Total Income</div><div class="budget-card-value aqua" id="budget-total-income">0</div></div>
+          <div class="budget-card"><div class="budget-card-label">Total Expenses</div><div class="budget-card-value crimson" id="budget-total-expense">0</div></div>
+          <div class="budget-card"><div class="budget-card-label">Net / Remaining</div><div class="budget-card-value gold" id="budget-net">0</div></div>
+          <div class="budget-card"><div class="budget-card-label">Currency</div><div class="budget-card-value" style="font-size:22px;" id="budget-currency-label">EGP</div></div>
         </div>
 
         <div class="panel" style="margin-bottom: 20px;">
-          <div class="panel-header">
-            <span class="panel-title">By Project (Automatic)</span>
-          </div>
+          <div class="panel-header"><span class="panel-title">By Project (Automatic)</span></div>
           <div id="budget-by-project"></div>
         </div>
 
         <div class="panel">
-          <div class="panel-header">
-            <span class="panel-title">General Budget (Unassigned)</span>
-          </div>
+          <div class="panel-header"><span class="panel-title">General Budget (Unassigned)</span></div>
           <div id="budget-general-list"></div>
         </div>
       </section>
 
       <footer class="app-footer">
         <span>Built for ideas that go the distance</span>
-        <span>VN · Smarter Crisis</span>
+        <span>Vn · Smarter Crisis</span>
       </footer>
-
     </div>
 
-    <section id="workspace-view" class="workspace" style="display:none;" aria-label="Project workspace">
+    <section id="workspace-view" class="workspace" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
         <button class="btn btn-ghost" id="btn-workspace-back">← Back to garage</button>
         <div style="display:flex; gap:8px;">
@@ -363,7 +318,6 @@
           <button class="btn btn-danger btn-sm" id="btn-delete-project">Delete</button>
         </div>
       </div>
-
       <div class="workspace-top">
         <div class="eyebrow eyebrow--gold" id="ws-stage-eyebrow">PROJECT · IDEA</div>
         <h2 class="workspace-title" id="ws-project-title">Project Title</h2>
@@ -375,28 +329,18 @@
             <span class="gold" id="ws-money-net">Net: 0</span>
           </div>
         </div>
-        <div class="workspace-instructions" id="ws-project-instructions">
-          Project instructions and topic context appear here.
-        </div>
+        <div class="workspace-instructions" id="ws-project-instructions"></div>
       </div>
 
       <div class="workspace-sections">
         <div class="panel">
-          <div class="panel-header">
-            <span class="panel-title">Content Pieces</span>
-            <button class="btn btn-ghost btn-sm" id="btn-ws-new-content">+ Note</button>
-          </div>
+          <div class="panel-header"><span class="panel-title">Content Pieces</span><button class="btn btn-ghost btn-sm" id="btn-ws-new-content">+ Note</button></div>
           <div id="ws-content-list"></div>
         </div>
-
         <div class="panel">
-          <div class="panel-header">
-            <span class="panel-title">Timeline</span>
-            <button class="btn btn-ghost btn-sm" id="btn-ws-new-timeline">+ Update</button>
-          </div>
+          <div class="panel-header"><span class="panel-title">Timeline</span><button class="btn btn-ghost btn-sm" id="btn-ws-new-timeline">+ Update</button></div>
           <div class="timeline-rail" id="ws-timeline-rail"></div>
         </div>
-
         <div class="panel">
           <div class="panel-header">
             <span class="panel-title">Project Budget</span>
@@ -410,24 +354,18 @@
               <span id="ws-budget-cap-label">No cap set</span>
               <span id="ws-budget-spent-label">Spent: 0</span>
             </div>
-            <div class="budget-bar-track">
-              <div class="budget-bar-fill" id="ws-budget-bar" style="width:0%;"></div>
-            </div>
+            <div class="budget-bar-track"><div class="budget-bar-fill" id="ws-budget-bar" style="width:0%;"></div></div>
           </div>
           <div id="ws-budget-entries"></div>
         </div>
-
         <div class="panel">
-          <div class="panel-header">
-            <span class="panel-title">Project Assets</span>
-            <button class="btn btn-ghost btn-sm" id="btn-ws-upload-asset">+ Upload</button>
-          </div>
+          <div class="panel-header"><span class="panel-title">Project Assets</span><button class="btn btn-ghost btn-sm" id="btn-ws-upload-asset">+ Upload</button></div>
           <div class="assets-grid" id="ws-assets-grid"></div>
         </div>
       </div>
     </section>
 
-    <section id="editor-view" class="view" style="display:none; padding-top:16px;" aria-label="Content editor">
+    <section id="editor-view" class="view" style="display:none; padding-top:16px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <button class="btn btn-ghost" id="btn-editor-back">← Back</button>
         <div style="display:flex; gap:8px; align-items:center;">
@@ -455,35 +393,30 @@
             </select>
           </div>
           <div class="field" style="margin:0;">
-            <label for="editor-projects">Linked Projects</label>
-            <select id="editor-projects" class="select" multiple style="min-height:74px;"></select>
-          </div>
-          <div class="field" style="margin:0;">
             <label for="editor-tags">Tags (space separated or #hashtag)</label>
             <input type="text" id="editor-tags" class="input" placeholder="#film #clientA" />
           </div>
         </div>
 
+        <div class="field" style="margin-top:8px;">
+          <label>Linked Projects (tap to select)</label>
+          <div id="editor-project-chips" class="project-chips-wrap"></div>
+        </div>
+
         <textarea id="editor-body" class="long-content" placeholder="Write the long content here… Use #hashtags anywhere inside the text to tag it automatically."></textarea>
       </div>
     </section>
-
   </div>
 
-  <div class="modal-overlay" id="modal-project" style="display:none;" role="dialog" aria-modal="true">
+  <!-- MODALS -->
+  <div class="modal-overlay" id="modal-project" style="display:none;">
     <div class="modal">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-project-title">New project</h3>
         <button class="btn-icon" data-close-modal="modal-project">✕</button>
       </div>
-      <div class="field">
-        <label for="project-input-title">Project title</label>
-        <input type="text" id="project-input-title" class="input" placeholder="e.g. Bugatti-style brand launch" />
-      </div>
-      <div class="field">
-        <label for="project-input-instructions">Topic &amp; instructions</label>
-        <textarea id="project-input-instructions" class="textarea" placeholder="What is this project about? Rules, tone, direction…"></textarea>
-      </div>
+      <div class="field"><label for="project-input-title">Project title</label><input type="text" id="project-input-title" class="input" placeholder="e.g. Bugatti-style brand launch" /></div>
+      <div class="field"><label for="project-input-instructions">Topic &amp; instructions</label><textarea id="project-input-instructions" class="textarea" placeholder="What is this project about? Rules, tone, direction…"></textarea></div>
       <div class="field">
         <label for="project-input-stage">Stage</label>
         <select id="project-input-stage" class="select">
@@ -494,14 +427,8 @@
           <option value="done">Done</option>
         </select>
       </div>
-      <div class="field">
-        <label for="project-input-cap">Optional budget cap (expenses limit)</label>
-        <input type="number" id="project-input-cap" class="input" placeholder="0 = no cap" min="0" step="any" />
-      </div>
-      <div class="field">
-        <label for="project-input-tags">Tags</label>
-        <input type="text" id="project-input-tags" class="input" placeholder="#launch #film #clientA" />
-      </div>
+      <div class="field"><label for="project-input-cap">Optional budget cap</label><input type="number" id="project-input-cap" class="input" placeholder="0 = no cap" min="0" step="any" /></div>
+      <div class="field"><label for="project-input-tags">Tags</label><input type="text" id="project-input-tags" class="input" placeholder="#launch #film #clientA" /></div>
       <div class="modal-footer">
         <button class="btn btn-ghost" data-close-modal="modal-project">Cancel</button>
         <button class="btn btn-primary" id="btn-save-project-modal">Save project</button>
@@ -509,7 +436,7 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="modal-timeline" style="display:none;" role="dialog" aria-modal="true">
+  <div class="modal-overlay" id="modal-timeline" style="display:none;">
     <div class="modal">
       <div class="modal-header">
         <h3 class="modal-title">Timeline update</h3>
@@ -525,14 +452,8 @@
           <option value="link">Link</option>
         </select>
       </div>
-      <div class="field">
-        <label for="timeline-input-text">Text</label>
-        <textarea id="timeline-input-text" class="textarea" placeholder="Write update, task, reminder, or paste link/source…"></textarea>
-      </div>
-      <div class="field">
-        <label for="timeline-input-due">Due date (optional)</label>
-        <input type="date" id="timeline-input-due" class="input" />
-      </div>
+      <div class="field"><label for="timeline-input-text">Text</label><textarea id="timeline-input-text" class="textarea" placeholder="Write update, task, reminder, or paste link…"></textarea></div>
+      <div class="field"><label for="timeline-input-due">Due date (optional)</label><input type="date" id="timeline-input-due" class="input" /></div>
       <div class="modal-footer">
         <button class="btn btn-ghost" data-close-modal="modal-timeline">Cancel</button>
         <button class="btn btn-primary" id="btn-save-timeline-modal">Add to timeline</button>
@@ -540,42 +461,25 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="modal-budget-entry" style="display:none;" role="dialog" aria-modal="true">
+  <div class="modal-overlay" id="modal-budget-entry" style="display:none;">
     <div class="modal">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-budget-title">Add expense</h3>
         <button class="btn-icon" data-close-modal="modal-budget-entry">✕</button>
       </div>
       <input type="hidden" id="budget-entry-kind" value="expense" />
-      <div class="field">
-        <label for="budget-input-label">Label / description</label>
-        <input type="text" id="budget-input-label" class="input" placeholder="e.g. Camera rental / Client payment" />
-      </div>
-      <div class="field">
-        <label for="budget-input-amount">Amount</label>
-        <input type="number" id="budget-input-amount" class="input" placeholder="0" min="0" step="any" />
-      </div>
+      <div class="field"><label for="budget-input-label">Label / description</label><input type="text" id="budget-input-label" class="input" placeholder="e.g. Camera rental / Client payment" /></div>
+      <div class="field"><label for="budget-input-amount">Amount</label><input type="number" id="budget-input-amount" class="input" placeholder="0" min="0" step="any" /></div>
       <div class="field">
         <label for="budget-input-category">Category</label>
-        <input type="text" id="budget-input-category" class="input" placeholder="Software, Assets, Marketing, Equipment…" list="category-suggestions" />
+        <input type="text" id="budget-input-category" class="input" placeholder="Software, Assets, Marketing…" list="category-suggestions" />
         <datalist id="category-suggestions">
-          <option value="Software"></option>
-          <option value="Assets"></option>
-          <option value="Marketing"></option>
-          <option value="Equipment"></option>
-          <option value="Personal"></option>
-          <option value="Client"></option>
-          <option value="Other"></option>
+          <option value="Software"></option><option value="Assets"></option><option value="Marketing"></option>
+          <option value="Equipment"></option><option value="Personal"></option><option value="Client"></option><option value="Other"></option>
         </datalist>
       </div>
-      <div class="field">
-        <label for="budget-input-date">Date</label>
-        <input type="date" id="budget-input-date" class="input" />
-      </div>
-      <div class="field">
-        <label for="budget-input-note">Note (optional)</label>
-        <input type="text" id="budget-input-note" class="input" placeholder="Reference, invoice #, details…" />
-      </div>
+      <div class="field"><label for="budget-input-date">Date</label><input type="date" id="budget-input-date" class="input" /></div>
+      <div class="field"><label for="budget-input-note">Note (optional)</label><input type="text" id="budget-input-note" class="input" placeholder="Reference, invoice #, details…" /></div>
       <div class="modal-footer">
         <button class="btn btn-ghost" data-close-modal="modal-budget-entry">Cancel</button>
         <button class="btn btn-primary" id="btn-save-budget-modal">Save entry</button>
@@ -583,21 +487,17 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="modal-settings" style="display:none;" role="dialog" aria-modal="true">
+  <div class="modal-overlay" id="modal-settings" style="display:none;">
     <div class="modal">
       <div class="modal-header">
         <h3 class="modal-title">Storage &amp; settings</h3>
         <button class="btn-icon" data-close-modal="modal-settings">✕</button>
       </div>
-
       <div class="field">
         <label>Internal Storage Folder</label>
-        <div id="settings-folder-status" class="muted" style="font-size:13px; margin-bottom:8px;">
-          Not connected yet — choose a folder to save your .md files.
-        </div>
+        <div id="settings-folder-status" class="muted" style="font-size:13px; margin-bottom:8px;">Not connected yet</div>
         <button class="btn btn-outline btn-block" id="btn-pick-folder">Choose / Connect folder</button>
       </div>
-
       <div class="field">
         <label for="settings-currency">Currency</label>
         <select id="settings-currency" class="select">
@@ -609,21 +509,34 @@
           <option value="AED">AED — UAE Dirham</option>
         </select>
       </div>
-
       <div class="field">
-        <label>
-          <input type="checkbox" id="settings-autotimeline" checked style="margin-right:8px;" />
-          Auto-drop project income/expense into that project’s timeline
-        </label>
+        <label><input type="checkbox" id="settings-autotimeline" checked style="margin-right:8px;" /> Auto-drop project income/expense into timeline</label>
       </div>
-
       <hr style="border-color:var(--line); margin:16px 0;" />
-
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button class="btn btn-outline btn-block" id="btn-export-zip">Export full backup (.zip)</button>
         <button class="btn btn-outline btn-block" id="btn-export-json">Export workspace.json</button>
         <button class="btn btn-outline btn-block" id="btn-import-backup">Import backup (.zip / .json)</button>
         <input type="file" id="import-file-input" accept=".zip,.json" style="display:none;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSET LIGHTBOX -->
+  <div id="asset-lightbox" role="dialog" aria-modal="true">
+    <div class="lb-top">
+      <div style="min-width:0;">
+        <div class="lb-eyebrow">Creative Asset</div>
+        <div class="lb-name" id="lb-name">Asset</div>
+      </div>
+      <button class="lb-close" id="lb-close-btn">✕</button>
+    </div>
+    <div class="lb-stage" id="lb-stage"></div>
+    <div class="lb-bottom">
+      <span class="lb-meta" id="lb-meta">FILE</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" id="lb-download-btn">Download</button>
+        <button class="btn btn-primary btn-sm" id="lb-done-btn">Done</button>
       </div>
     </div>
   </div>
@@ -634,274 +547,59 @@
   <script src="app.js" defer></script>
 
   <script>
-    /* Service worker for offline + iPhone Home Screen app */
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
       });
     }
 
-    /* Fix literal "\n" from phone voice transcription into real line breaks */
     (function () {
-      function cleanText(str) {
-        return String(str || '').replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n');
-      }
+      var lightbox = document.getElementById('asset-lightbox');
+      var stage = document.getElementById('lb-stage');
+      var nameEl = document.getElementById('lb-name');
+      var metaEl = document.getElementById('lb-meta');
+      var downloadBtn = document.getElementById('lb-download-btn');
+      var currentSrc = '', currentName = 'asset';
 
-      document.addEventListener('input', function (e) {
-        var el = e.target;
-        if (!el) return;
-        var tag = el.tagName;
-        if (tag === 'TEXTAREA' || (tag === 'INPUT' && (el.type === 'text' || el.type === 'search' || el.type === ''))) {
-          if (el.value && el.value.indexOf('\\n') !== -1) {
-            el.value = cleanText(el.value);
-            try { el.setSelectionRange(el.value.length, el.value.length); } catch (_) {}
-          }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        stage.innerHTML = '';
+        currentSrc = '';
+      }
+      function openLightbox(src, name, typeLabel) {
+        currentSrc = src || ''; currentName = name || 'asset';
+        nameEl.textContent = currentName; metaEl.textContent = typeLabel || 'FILE';
+        if (src) {
+          stage.innerHTML = '<img src="' + src + '" alt="' + currentName.replace(/"/g, '&quot;') + '" />';
+          downloadBtn.style.display = '';
+        } else {
+          stage.innerHTML = '<p class="muted">Saved in assets folder.</p>';
+          downloadBtn.style.display = 'none';
         }
-      }, true);
-
-      function fixTextNodes(root) {
-        if (!root) return;
-        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-        var node;
-        while ((node = walker.nextNode())) {
-          if (node.nodeValue && node.nodeValue.indexOf('\\n') !== -1) {
-            node.nodeValue = cleanText(node.nodeValue);
-          }
-        }
+        lightbox.classList.add('open');
       }
 
-      function cleanInputsIn(root) {
-        if (!root) return;
-        var els = root.querySelectorAll('textarea, input[type="text"], input:not([type])');
-        els.forEach(function (el) {
-          if (el.value && el.value.indexOf('\\n') !== -1) {
-            el.value = cleanText(el.value);
-          }
-        });
-      }
+      document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-delete-asset]')) return;
+        var card = e.target.closest('.asset-card');
+        if (!card) return;
+        var img = card.querySelector('.asset-thumb img');
+        var name = card.querySelector('.asset-name') ? card.querySelector('.asset-name').textContent.trim() : 'Asset';
+        var type = card.querySelector('.asset-type') ? card.querySelector('.asset-type').textContent.trim().toUpperCase() : 'FILE';
+        openLightbox(img ? img.src : '', name, type);
+      });
 
-      window.addEventListener('DOMContentLoaded', function () {
-        fixTextNodes(document.body);
-        var observer = new MutationObserver(function (mutations) {
-          for (var i = 0; i < mutations.length; i++) {
-            var m = mutations[i];
-            if (m.type === 'childList') {
-              m.addedNodes.forEach(function (n) {
-                if (n.nodeType === 3) {
-                  if (n.nodeValue && n.nodeValue.indexOf('\\n') !== -1) n.nodeValue = cleanText(n.nodeValue);
-                } else if (n.nodeType === 1) {
-                  fixTextNodes(n);
-                }
-              });
-            } else if (m.type === 'characterData') {
-              if (m.target.nodeValue && m.target.nodeValue.indexOf('\\n') !== -1) {
-                m.target.nodeValue = cleanText(m.target.nodeValue);
-              }
-            }
-          }
-        });
-        observer.observe(document.body, { childList: true, characterData: true, subtree: true });
-
-        setInterval(function () {
-          ['#modal-project', '#modal-timeline', '#modal-budget-entry', '#editor-view'].forEach(function (sel) {
-            var el = document.querySelector(sel);
-            if (el && (el.style.display !== 'none' || el.classList.contains('active'))) {
-              cleanInputsIn(el);
-            }
-          });
-        }, 600);
+      document.getElementById('lb-close-btn').addEventListener('click', closeLightbox);
+      document.getElementById('lb-done-btn').addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', function (e) { if (e.target === lightbox || e.target === stage) closeLightbox(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+      downloadBtn.addEventListener('click', function () {
+        if (!currentSrc) return;
+        var a = document.createElement('a');
+        a.href = currentSrc; a.download = currentName || 'asset.png';
+        document.body.appendChild(a); a.click(); a.remove();
       });
     })();
   </script>
-  <!-- ================= ASSET LIGHTBOX (Tap to open preview) ================= -->
-<style>
-  .asset-card { cursor: pointer; }
-  .asset-card .asset-thumb { transition: transform 0.18s ease, opacity 0.18s ease; }
-  .asset-card:hover .asset-thumb { opacity: 0.92; }
-
-  #asset-lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 350;
-    display: none;
-    flex-direction: column;
-    justify-content: space-between;
-    background: rgba(5, 6, 8, 0.94);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
-    animation: fadeIn 0.18s ease;
-  }
-  #asset-lightbox.open { display: flex; }
-
-  .lb-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line);
-  }
-  .lb-title-wrap { min-width: 0; }
-  .lb-eyebrow {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--aqua);
-  }
-  .lb-name {
-    font-family: var(--font-serif);
-    font-size: 20px;
-    color: var(--ivory);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .lb-close {
-    width: 38px;
-    height: 38px;
-    flex: 0 0 38px;
-    border-radius: 8px;
-    border: 1px solid var(--gold-line);
-    color: var(--gold);
-    background: var(--surface);
-    display: grid;
-    place-items: center;
-    font-size: 16px;
-  }
-
-  .lb-stage {
-    flex: 1;
-    display: grid;
-    place-items: center;
-    padding: 14px 0;
-    overflow: hidden;
-  }
-  .lb-stage img {
-    max-width: 100%;
-    max-height: 72vh;
-    object-fit: contain;
-    border-radius: 12px;
-    border: 1px solid var(--gold-line);
-    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.75), var(--glow-gold);
-    background: var(--surface);
-  }
-  .lb-fallback {
-    text-align: center;
-    padding: 28px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
-    max-width: 320px;
-  }
-
-  .lb-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--line);
-  }
-  .lb-meta {
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-</style>
-
-<div id="asset-lightbox" role="dialog" aria-modal="true" aria-label="Asset preview">
-  <div class="lb-top">
-    <div class="lb-title-wrap">
-      <div class="lb-eyebrow">Creative Asset</div>
-      <div class="lb-name" id="lb-name">Asset</div>
-    </div>
-    <button class="lb-close" id="lb-close-btn" aria-label="Close preview">✕</button>
-  </div>
-
-  <div class="lb-stage" id="lb-stage"></div>
-
-  <div class="lb-bottom">
-    <span class="lb-meta" id="lb-meta">FILE</span>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-outline btn-sm" id="lb-download-btn">Download</button>
-      <button class="btn btn-primary btn-sm" id="lb-done-btn">Done</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  'use strict';
-
-  var lightbox = document.getElementById('asset-lightbox');
-  var stage = document.getElementById('lb-stage');
-  var nameEl = document.getElementById('lb-name');
-  var metaEl = document.getElementById('lb-meta');
-  var downloadBtn = document.getElementById('lb-download-btn');
-  var currentSrc = '';
-  var currentName = 'asset';
-
-  function closeLightbox() {
-    lightbox.classList.remove('open');
-    stage.innerHTML = '';
-    currentSrc = '';
-  }
-
-  function openLightbox(src, name, typeLabel) {
-    currentSrc = src || '';
-    currentName = name || 'asset';
-    nameEl.textContent = currentName;
-    metaEl.textContent = typeLabel || 'FILE';
-
-    if (src) {
-      stage.innerHTML = '<img src="' + src + '" alt="' + currentName.replace(/"/g, '&quot;') + '" />';
-      downloadBtn.style.display = '';
-    } else {
-      stage.innerHTML = '<div class="lb-fallback"><div class="eyebrow eyebrow--gold">Asset stored</div><p class="muted" style="margin-top:8px;font-size:13.5px;">Preview is available for images. This file is saved in your assets folder.</p></div>';
-      downloadBtn.style.display = 'none';
-    }
-
-    lightbox.classList.add('open');
-  }
-
-  document.addEventListener('click', function (e) {
-    // Ignore delete button taps
-    if (e.target.closest('[data-delete-asset]')) return;
-
-    var card = e.target.closest('.asset-card');
-    if (!card) return;
-
-    var img = card.querySelector('.asset-thumb img');
-    var name = card.querySelector('.asset-name') ? card.querySelector('.asset-name').textContent.trim() : 'Asset';
-    var type = card.querySelector('.asset-type') ? card.querySelector('.asset-type').textContent.trim().toUpperCase() : 'FILE';
-
-    openLightbox(img ? img.src : '', name, type);
-  });
-
-  document.getElementById('lb-close-btn').addEventListener('click', closeLightbox);
-  document.getElementById('lb-done-btn').addEventListener('click', closeLightbox);
-
-  lightbox.addEventListener('click', function (e) {
-    if (e.target === lightbox || e.target === stage) closeLightbox();
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
-  });
-
-  downloadBtn.addEventListener('click', function () {
-    if (!currentSrc) return;
-    var a = document.createElement('a');
-    a.href = currentSrc;
-    a.download = currentName || 'asset.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  });
-})();
-</script>
 </body>
 </html>
