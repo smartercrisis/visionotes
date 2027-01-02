@@ -1,0 +1,19 @@
+{
+  "name": "Visionotes · Smarter Crisis",
+  "short_name": "Visionotes",
+  "description": "A focused studio for ideas, notes, projects, content and budget.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0C0E",
+  "theme_color": "#0B0C0E",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
