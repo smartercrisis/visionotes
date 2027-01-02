@@ -5,14 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0B0C0E" />
   <meta name="description" content="Visionotes by Smarter Crisis — a focused studio for ideas that grow into stories, series, projects, and finished work." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Visionotes" />
   <title>Visionotes · Smarter Crisis</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Mobile header fix — prevents "+ New project" from clipping on Samsung A16 */
+    @media (max-width: 640px) {
+      .top-bar { gap: 6px; padding: 10px 0; }
+      .brand { gap: 8px; min-width: 0; flex: 1; }
+      .brand-kicker { display: none; }
+      .brand-crest { width: 30px; height: 30px; flex: 0 0 30px; }
+      .brand-text .brand-name { font-size: 14px; letter-spacing: 0.04em; white-space: nowrap; }
+      .top-actions { gap: 5px; flex-shrink: 0; }
+      .top-actions .btn { padding: 8px 9px; font-size: 12px; }
+      #btn-storage-status { width: 34px; height: 34px; }
+      #btn-export-backup span { display: none; }
+      #btn-new-project-top span { font-size: 0; }
+      #btn-new-project-top span::after { content: "New"; font-size: 12px; }
+    }
+    .workspace-instructions, .timeline-text { white-space: pre-wrap; }
+    .project-card-topic, .content-excerpt { white-space: pre-line; }
+  </style>
 </head>
 <body>
 
   <div id="app" class="app-shell">
 
-    <!-- ================= TOP BAR ================= -->
     <header class="top-bar">
       <div class="brand" id="brand-home-btn" role="button" tabindex="0" aria-label="Visionotes home">
         <div class="brand-crest"><span>V</span></div>
@@ -24,7 +47,6 @@
 
       <div class="top-actions">
         <button class="btn-icon" id="btn-storage-status" title="Storage folder & settings" aria-label="Storage settings">
-          <!-- Folder icon -->
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
           </svg>
@@ -44,10 +66,8 @@
       </div>
     </header>
 
-    <!-- ================= MAIN SHELL (hidden when inside Workspace or Editor) ================= -->
     <div id="main-shell">
 
-      <!-- HERO / DASHBOARD HEADER -->
       <section class="hero" id="hero-section">
         <div class="hero-orbital" aria-hidden="true"><span>VN</span></div>
         <div class="eyebrow">Ideas, in motion</div>
@@ -79,7 +99,6 @@
         </div>
       </section>
 
-      <!-- GLOBAL SEARCH & TAGS -->
       <section class="search-panel" aria-label="Search and tags">
         <div class="search-row">
           <div class="search-input-wrap">
@@ -100,12 +119,9 @@
           <button class="pill" data-scope="budget">Budget</button>
         </div>
 
-        <div class="tag-cloud" id="tag-cloud" aria-label="Hashtag filters">
-          <!-- Populated dynamically by app.js -->
-        </div>
+        <div class="tag-cloud" id="tag-cloud" aria-label="Hashtag filters"></div>
       </section>
 
-      <!-- 5-TAB NAVIGATION -->
       <nav class="tabs-bar" role="tablist" aria-label="Main views">
         <button class="tab-btn active" data-tab="projects" role="tab" aria-selected="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -149,7 +165,6 @@
         </button>
       </nav>
 
-      <!-- ================= VIEW: PROJECTS (MONDAY BOARD) ================= -->
       <section class="view active" id="view-projects" role="tabpanel">
         <div class="view-header">
           <div>
@@ -168,7 +183,6 @@
           </button>
         </div>
 
-        <!-- 5-Stage Monday Board -->
         <div class="board-columns" id="board-columns">
           <div class="board-column" data-stage="idea">
             <div class="board-column-header">
@@ -211,7 +225,6 @@
           </div>
         </div>
 
-        <!-- Empty state if zero projects -->
         <div class="empty-state" id="projects-empty-state">
           <div class="empty-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
@@ -231,7 +244,6 @@
         </div>
       </section>
 
-      <!-- ================= VIEW: CONTENT ================= -->
       <section class="view" id="view-content" role="tabpanel">
         <div class="view-header">
           <div>
@@ -250,7 +262,6 @@
         <div class="content-list" id="content-list"></div>
       </section>
 
-      <!-- ================= VIEW: ASSETS ================= -->
       <section class="view" id="view-assets" role="tabpanel">
         <div class="view-header">
           <div>
@@ -270,7 +281,6 @@
         <div class="assets-grid" id="assets-grid"></div>
       </section>
 
-      <!-- ================= VIEW: TIMELINE ================= -->
       <section class="view" id="view-timeline" role="tabpanel">
         <div class="view-header">
           <div>
@@ -288,7 +298,6 @@
         <div class="timeline-rail" id="timeline-global-rail"></div>
       </section>
 
-      <!-- ================= VIEW: BUDGET ================= -->
       <section class="view" id="view-budget" role="tabpanel">
         <div class="view-header">
           <div>
@@ -324,7 +333,6 @@
           </div>
         </div>
 
-        <!-- Project Budget Roll-up -->
         <div class="panel" style="margin-bottom: 20px;">
           <div class="panel-header">
             <span class="panel-title">By Project (Automatic)</span>
@@ -332,7 +340,6 @@
           <div id="budget-by-project"></div>
         </div>
 
-        <!-- General Budget Panel -->
         <div class="panel">
           <div class="panel-header">
             <span class="panel-title">General Budget (Unassigned)</span>
@@ -341,15 +348,13 @@
         </div>
       </section>
 
-      <!-- ================= FOOTER ================= -->
       <footer class="app-footer">
         <span>Built for ideas that go the distance</span>
         <span>VN · Smarter Crisis</span>
       </footer>
 
-    </div><!-- /#main-shell -->
+    </div>
 
-    <!-- ================= PROJECT WORKSPACE VIEW ================= -->
     <section id="workspace-view" class="workspace" style="display:none;" aria-label="Project workspace">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
         <button class="btn btn-ghost" id="btn-workspace-back">← Back to garage</button>
@@ -376,7 +381,6 @@
       </div>
 
       <div class="workspace-sections">
-        <!-- Workspace Content -->
         <div class="panel">
           <div class="panel-header">
             <span class="panel-title">Content Pieces</span>
@@ -385,7 +389,6 @@
           <div id="ws-content-list"></div>
         </div>
 
-        <!-- Workspace Timeline -->
         <div class="panel">
           <div class="panel-header">
             <span class="panel-title">Timeline</span>
@@ -394,7 +397,6 @@
           <div class="timeline-rail" id="ws-timeline-rail"></div>
         </div>
 
-        <!-- Workspace Budget Entries -->
         <div class="panel">
           <div class="panel-header">
             <span class="panel-title">Project Budget</span>
@@ -415,7 +417,6 @@
           <div id="ws-budget-entries"></div>
         </div>
 
-        <!-- Workspace Assets -->
         <div class="panel">
           <div class="panel-header">
             <span class="panel-title">Project Assets</span>
@@ -426,7 +427,6 @@
       </div>
     </section>
 
-    <!-- ================= CONTENT EDITOR VIEW ================= -->
     <section id="editor-view" class="view" style="display:none; padding-top:16px;" aria-label="Content editor">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <button class="btn btn-ghost" id="btn-editor-back">← Back</button>
@@ -468,9 +468,8 @@
       </div>
     </section>
 
-  </div><!-- /#app -->
+  </div>
 
-  <!-- ================= MODAL: PROJECT ================= -->
   <div class="modal-overlay" id="modal-project" style="display:none;" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-header">
@@ -510,7 +509,6 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: TIMELINE ENTRY ================= -->
   <div class="modal-overlay" id="modal-timeline" style="display:none;" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-header">
@@ -542,7 +540,6 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: BUDGET ENTRY ================= -->
   <div class="modal-overlay" id="modal-budget-entry" style="display:none;" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-header">
@@ -586,7 +583,6 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: SETTINGS & STORAGE ================= -->
   <div class="modal-overlay" id="modal-settings" style="display:none;" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-header">
@@ -632,11 +628,90 @@
     </div>
   </div>
 
-  <!-- ================= TOAST ================= -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Scripts (created in next steps) -->
   <script src="storage.js" defer></script>
   <script src="app.js" defer></script>
+
+  <script>
+    /* Service worker for offline + iPhone Home Screen app */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+
+    /* Fix literal "\n" from phone voice transcription into real line breaks */
+    (function () {
+      function cleanText(str) {
+        return String(str || '').replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n');
+      }
+
+      document.addEventListener('input', function (e) {
+        var el = e.target;
+        if (!el) return;
+        var tag = el.tagName;
+        if (tag === 'TEXTAREA' || (tag === 'INPUT' && (el.type === 'text' || el.type === 'search' || el.type === ''))) {
+          if (el.value && el.value.indexOf('\\n') !== -1) {
+            el.value = cleanText(el.value);
+            try { el.setSelectionRange(el.value.length, el.value.length); } catch (_) {}
+          }
+        }
+      }, true);
+
+      function fixTextNodes(root) {
+        if (!root) return;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue && node.nodeValue.indexOf('\\n') !== -1) {
+            node.nodeValue = cleanText(node.nodeValue);
+          }
+        }
+      }
+
+      function cleanInputsIn(root) {
+        if (!root) return;
+        var els = root.querySelectorAll('textarea, input[type="text"], input:not([type])');
+        els.forEach(function (el) {
+          if (el.value && el.value.indexOf('\\n') !== -1) {
+            el.value = cleanText(el.value);
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        fixTextNodes(document.body);
+        var observer = new MutationObserver(function (mutations) {
+          for (var i = 0; i < mutations.length; i++) {
+            var m = mutations[i];
+            if (m.type === 'childList') {
+              m.addedNodes.forEach(function (n) {
+                if (n.nodeType === 3) {
+                  if (n.nodeValue && n.nodeValue.indexOf('\\n') !== -1) n.nodeValue = cleanText(n.nodeValue);
+                } else if (n.nodeType === 1) {
+                  fixTextNodes(n);
+                }
+              });
+            } else if (m.type === 'characterData') {
+              if (m.target.nodeValue && m.target.nodeValue.indexOf('\\n') !== -1) {
+                m.target.nodeValue = cleanText(m.target.nodeValue);
+              }
+            }
+          }
+        });
+        observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+
+        setInterval(function () {
+          ['#modal-project', '#modal-timeline', '#modal-budget-entry', '#editor-view'].forEach(function (sel) {
+            var el = document.querySelector(sel);
+            if (el && (el.style.display !== 'none' || el.classList.contains('active'))) {
+              cleanInputsIn(el);
+            }
+          });
+        }, 600);
+      });
+    })();
+  </script>
 </body>
 </html>
