@@ -18,7 +18,7 @@ Designed with a dark luxury aesthetic — carbon black, charcoal, ivory, gold, c
 
 ## Features
 
-- **Monday-style Project Board**  
+- **Execution-style Project Board**  
   Projects grouped across 5 stages: `Idea → Developing → Drafting → Publishing → Done`.
 
 - **Project Workspace**  
