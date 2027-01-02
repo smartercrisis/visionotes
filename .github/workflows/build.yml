@@ -40,7 +40,7 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: Generate gold VN icons & dark splash
+      - name: Generate Vn hexagon icons & dark splash
         run: |
           cat << 'EOF' > make-assets.mjs
           import sharp from 'sharp';
@@ -60,15 +60,15 @@ jobs:
 
           const crest = (scale) => `
             <g transform="translate(512 512) scale(${scale}) translate(-512 -512)">
-              <circle cx="512" cy="512" r="425" fill="none" stroke="#72D6DF" stroke-opacity="0.10" stroke-width="3"/>
-              <circle cx="512" cy="512" r="390" fill="none" stroke="#D2AC63" stroke-opacity="0.24" stroke-width="7"/>
-              <rect x="292" y="292" width="440" height="440" rx="46" transform="rotate(45 512 512)"
-                    fill="#14161A" stroke="#D2AC63" stroke-width="12"/>
-              <rect x="324" y="324" width="376" height="376" rx="34" transform="rotate(45 512 512)"
-                    fill="none" stroke="#D2AC63" stroke-opacity="0.22" stroke-width="3"/>
-              <path d="M 392 362 L 478 348 L 484 364 L 452 370 L 516 610 L 600 368 L 568 364 L 568 348 L 668 348 L 668 364 L 640 368 L 536 666 L 492 666 L 418 376 L 392 378 Z"
-                    fill="#D2AC63"/>
-              <circle cx="512" cy="512" r="390" fill="none" stroke="#E6C57F" stroke-opacity="0.12" stroke-width="2"/>
+              <circle cx="512" cy="512" r="430" fill="none" stroke="#72D6DF" stroke-opacity="0.12" stroke-width="3"/>
+              <circle cx="512" cy="512" r="392" fill="none" stroke="#D2AC63" stroke-opacity="0.26" stroke-width="8"/>
+              <polygon points="512,168 812,341 812,683 512,856 212,683 212,341"
+                       fill="#14161A" stroke="#D2AC63" stroke-width="15" stroke-linejoin="round"/>
+              <polygon points="512,220 768,368 768,656 512,804 256,656 256,368"
+                       fill="none" stroke="#D2AC63" stroke-opacity="0.28" stroke-width="4"/>
+              <text x="512" y="625" text-anchor="middle"
+                    font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+                    font-style="italic" font-weight="600" font-size="330" fill="#D2AC63">Vn</text>
             </g>
           `;
 
@@ -85,12 +85,12 @@ jobs:
             await sharp(Buffer.from(str)).png().toFile(`assets/${name}`);
           }
 
-          await render('icon-only.png', 1024, 1024, true, 0.86);
-          await render('icon-foreground.png', 1024, 1024, false, 0.68);
+          await render('icon-only.png', 1024, 1024, true, 0.88);
+          await render('icon-foreground.png', 1024, 1024, false, 0.70);
           await render('icon-background.png', 1024, 1024, true, 0);
-          await render('splash.png', 2732, 2732, true, 0.50);
-          await render('splash-dark.png', 2732, 2732, true, 0.50);
-          console.log('VN assets generated');
+          await render('splash.png', 2732, 2732, true, 0.56);
+          await render('splash-dark.png', 2732, 2732, true, 0.56);
+          console.log('Vn hexagon assets generated');
           EOF
           node make-assets.mjs
           npx capacitor-assets generate --android \
@@ -140,7 +140,7 @@ jobs:
           npx cap add ios || true
           npx cap sync ios
 
-      - name: Generate gold VN icons & dark splash
+      - name: Generate Vn hexagon icons & dark splash
         run: |
           cat << 'EOF' > make-assets.mjs
           import sharp from 'sharp';
@@ -160,15 +160,15 @@ jobs:
 
           const crest = (scale) => `
             <g transform="translate(512 512) scale(${scale}) translate(-512 -512)">
-              <circle cx="512" cy="512" r="425" fill="none" stroke="#72D6DF" stroke-opacity="0.10" stroke-width="3"/>
-              <circle cx="512" cy="512" r="390" fill="none" stroke="#D2AC63" stroke-opacity="0.24" stroke-width="7"/>
-              <rect x="292" y="292" width="440" height="440" rx="46" transform="rotate(45 512 512)"
-                    fill="#14161A" stroke="#D2AC63" stroke-width="12"/>
-              <rect x="324" y="324" width="376" height="376" rx="34" transform="rotate(45 512 512)"
-                    fill="none" stroke="#D2AC63" stroke-opacity="0.22" stroke-width="3"/>
-              <path d="M 392 362 L 478 348 L 484 364 L 452 370 L 516 610 L 600 368 L 568 364 L 568 348 L 668 348 L 668 364 L 640 368 L 536 666 L 492 666 L 418 376 L 392 378 Z"
-                    fill="#D2AC63"/>
-              <circle cx="512" cy="512" r="390" fill="none" stroke="#E6C57F" stroke-opacity="0.12" stroke-width="2"/>
+              <circle cx="512" cy="512" r="430" fill="none" stroke="#72D6DF" stroke-opacity="0.12" stroke-width="3"/>
+              <circle cx="512" cy="512" r="392" fill="none" stroke="#D2AC63" stroke-opacity="0.26" stroke-width="8"/>
+              <polygon points="512,168 812,341 812,683 512,856 212,683 212,341"
+                       fill="#14161A" stroke="#D2AC63" stroke-width="15" stroke-linejoin="round"/>
+              <polygon points="512,220 768,368 768,656 512,804 256,656 256,368"
+                       fill="none" stroke="#D2AC63" stroke-opacity="0.28" stroke-width="4"/>
+              <text x="512" y="625" text-anchor="middle"
+                    font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+                    font-style="italic" font-weight="600" font-size="330" fill="#D2AC63">Vn</text>
             </g>
           `;
 
@@ -185,12 +185,12 @@ jobs:
             await sharp(Buffer.from(str)).png().toFile(`assets/${name}`);
           }
 
-          await render('icon-only.png', 1024, 1024, true, 0.86);
-          await render('icon-foreground.png', 1024, 1024, false, 0.68);
+          await render('icon-only.png', 1024, 1024, true, 0.88);
+          await render('icon-foreground.png', 1024, 1024, false, 0.70);
           await render('icon-background.png', 1024, 1024, true, 0);
-          await render('splash.png', 2732, 2732, true, 0.50);
-          await render('splash-dark.png', 2732, 2732, true, 0.50);
-          console.log('VN assets generated');
+          await render('splash.png', 2732, 2732, true, 0.56);
+          await render('splash-dark.png', 2732, 2732, true, 0.56);
+          console.log('Vn hexagon assets generated');
           EOF
           node make-assets.mjs
           npx capacitor-assets generate --ios \
